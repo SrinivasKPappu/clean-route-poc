@@ -1,0 +1,175 @@
+<div style="max-width:1280px;margin:0 auto;padding:24px 16px 48px;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
+  <h1 style="font-size:22px;margin:0 0 4px;">Clean Route POC — Architecture</h1>
+  <p style="margin:0 0 20px;font-size:13.5px;color:#475569;">WhatsApp AI agent that finds the lowest-air-pollution driving route · 100% free data stack · LLM runs locally (Qwen3.8-27B via LM Studio), paid API optional</p>
+
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;overflow-x:auto;">
+    <svg viewBox="0 0 1240 830" width="100%" min-width="900" role="img" aria-label="Clean Route POC architecture diagram" style="display:block;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif;">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+        </marker>
+      </defs>
+
+      <!-- Row 1: Client -->
+      <rect x="430" y="20" width="380" height="58" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="620" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#312e81">You — WhatsApp</text>
+      <text x="620" y="63" text-anchor="middle" font-size="11.5" fill="#475569">plain-English questions · “route A to B” command</text>
+
+      <line x1="620" y1="78" x2="620" y2="104" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Row 2: Gateway band -->
+      <rect x="150" y="108" width="940" height="96" rx="10" fill="#ecfeff" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="166" y="123" font-size="10.5" font-weight="700" letter-spacing="1" fill="#0f766e">WHATSAPP GATEWAY &amp; GUARDRAILS</text>
+
+      <rect x="170" y="130" width="430" height="62" rx="8" fill="#fff" stroke="#14b8a6"/>
+      <text x="184" y="150" font-size="12.5" font-weight="700" fill="#0f172a">Baileys — unofficial WhatsApp Web protocol</text>
+      <text x="184" y="167" font-size="11" fill="#475569">QR linked-device pairing · creds in session/ (gitignored)</text>
+      <text x="184" y="183" font-size="11" fill="#475569">auto-reconnect with backoff · skips groups &amp; replayed history</text>
+
+      <line x1="600" y1="161" x2="636" y2="161" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <rect x="640" y="130" width="430" height="62" rx="8" fill="#fff" stroke="#14b8a6"/>
+      <text x="654" y="150" font-size="12.5" font-weight="700" fill="#0f172a">bot.js — message router + guardrails</text>
+      <text x="654" y="167" font-size="11" fill="#475569">MY_CHAT JID whitelist · min-length filter (no wasted calls)</text>
+      <text x="654" y="183" font-size="11" fill="#475569">safeText(): blocks HTML / error pages &amp; replies &gt; 2000 chars</text>
+
+      <!-- Row 2 -> lanes -->
+      <line x1="480" y1="204" x2="480" y2="236" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="1020" y1="204" x2="1020" y2="236" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+
+      <!-- Row 3: Agent lane -->
+      <rect x="150" y="240" width="660" height="150" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="166" y="262" font-size="13.5" font-weight="700" fill="#4c1d95">Agent mode — LLM tool-use loop (≤ 6 rounds)</text>
+      <text x="166" y="281" font-size="11" fill="#475569">tool errors are fed back as results → the model recovers or asks you to clarify; backend errors sanitized before WhatsApp</text>
+
+      <rect x="170" y="300" width="195" height="72" rx="8" fill="#fff" stroke="#7c3aed"/>
+      <circle cx="186" cy="318" r="4.5" fill="#16a34a"/>
+      <text x="198" y="322" font-size="12" font-weight="700" fill="#0f172a">LM Studio</text>
+      <text x="184" y="340" font-size="10.5" fill="#475569">Qwen3.8-27B · ACTIVE today</text>
+      <text x="184" y="356" font-size="10.5" fill="#475569">OpenAI-compat :1234/v1 · $0/mo</text>
+
+      <rect x="380" y="300" width="195" height="72" rx="8" fill="#fff" stroke="#a78bfa"/>
+      <circle cx="396" cy="318" r="4.5" fill="#cbd5e1"/>
+      <text x="408" y="322" font-size="12" font-weight="700" fill="#0f172a">Ollama</text>
+      <text x="394" y="340" font-size="10.5" fill="#475569">qwen2.5:14b · available locally</text>
+      <text x="394" y="356" font-size="10.5" fill="#475569">port 11434/v1 · $0/mo</text>
+
+      <rect x="590" y="300" width="200" height="72" rx="8" fill="#fff" stroke="#a78bfa"/>
+      <circle cx="606" cy="318" r="4.5" fill="#cbd5e1"/>
+      <text x="618" y="322" font-size="12" font-weight="700" fill="#0f172a">Anthropic API</text>
+      <text x="604" y="340" font-size="10.5" fill="#475569">optional paid upgrade</text>
+      <text x="604" y="356" font-size="10.5" fill="#475569">per-token, frontier quality</text>
+
+      <!-- Row 3: Deterministic lane -->
+      <rect x="850" y="240" width="340" height="150" rx="10" fill="#fafafa" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text x="866" y="262" font-size="13.5" font-weight="700" fill="#374151">Fallback mode — deterministic</text>
+      <text x="866" y="284" font-size="11" fill="#475569">regex “route A to B” · no LLM involved</text>
+      <text x="866" y="302" font-size="11" fill="#475569">100% free, zero model latency</text>
+      <text x="866" y="320" font-size="11" fill="#475569">auto-selected when no backend is configured —</text>
+      <text x="866" y="338" font-size="11" fill="#475569">the bot works out of the box, and stays a working</text>
+      <text x="866" y="356" font-size="11" fill="#475569">rollback path if the LLM layer is ever removed.</text>
+
+      <!-- Row 3 -> tools -->
+      <line x1="480" y1="390" x2="480" y2="424" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="1020" y1="390" x2="1020" y2="424" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+
+      <!-- Row 4: Tools -->
+      <rect x="150" y="428" width="340" height="76" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+      <text x="166" y="452" font-size="12.5" font-weight="700" fill="#92400e">geocode_place</text>
+      <text x="166" y="470" font-size="11" fill="#475569">Nominatim / OpenStreetMap search</text>
+      <text x="166" y="486" font-size="11" fill="#475569">globally throttled to ≤ 1 req/s (usage policy)</text>
+
+      <rect x="520" y="428" width="340" height="76" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+      <text x="536" y="452" font-size="12.5" font-weight="700" fill="#92400e">plan_routes</text>
+      <text x="536" y="470" font-size="11" fill="#475569">full pipeline: route → sample → AQI → rank</text>
+      <text x="536" y="486" font-size="11" fill="#475569">returns ranked routes + hourly profile (no raw geometry)</text>
+
+      <rect x="890" y="428" width="300" height="76" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+      <text x="906" y="452" font-size="12.5" font-weight="700" fill="#92400e">aqi_now</text>
+      <text x="906" y="470" font-size="11" fill="#475569">single-point current AQI + category</text>
+      <text x="906" y="486" font-size="11" fill="#475569">dominant pollutant (for “how’s the air near X?”)</text>
+
+      <text x="150" y="524" font-size="10.5" fill="#64748b">Agent calls these per question · deterministic mode wraps the same core via findCleanestRoute() — one pipeline, two front doors</text>
+      <line x1="1100" y1="504" x2="1100" y2="532" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Row 5: Core pipeline -->
+      <rect x="70" y="536" width="1100" height="110" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="86" y="554" font-size="10.5" font-weight="700" letter-spacing="1" fill="#1d4ed8">CORE PIPELINE — route-aqi.js + aqi.js (pure logic, no I/O coupling to WhatsApp)</text>
+
+      <rect x="70" y="562" width="170" height="72" rx="8" fill="#fff" stroke="#3b82f6"/>
+      <text x="155" y="584" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Geocode</text>
+      <text x="155" y="602" text-anchor="middle" font-size="10.5" fill="#475569">Nominatim search</text>
+      <text x="155" y="618" text-anchor="middle" font-size="10.5" fill="#475569">≤ 1 req/s throttle</text>
+
+      <line x1="240" y1="598" x2="252" y2="598" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="256" y="562" width="170" height="72" rx="8" fill="#fff" stroke="#3b82f6"/>
+      <text x="341" y="584" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Route alternatives</text>
+      <text x="341" y="602" text-anchor="middle" font-size="10.5" fill="#475569">HeiGis ORS v2,</text>
+      <text x="341" y="618" text-anchor="middle" font-size="10.5" fill="#475569">OSRM demo fallback</text>
+
+      <line x1="426" y1="598" x2="438" y2="598" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="442" y="562" width="170" height="72" rx="8" fill="#fff" stroke="#3b82f6"/>
+      <text x="527" y="584" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Sample &amp; dedupe</text>
+      <text x="527" y="602" text-anchor="middle" font-size="10.5" fill="#475569">15 pts/route by arc length,</text>
+      <text x="527" y="618" text-anchor="middle" font-size="10.5" fill="#475569">shared points merged</text>
+
+      <line x1="612" y1="598" x2="624" y2="598" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="628" y="562" width="170" height="72" rx="8" fill="#fff" stroke="#3b82f6"/>
+      <text x="713" y="584" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Batched AQI fetch</text>
+      <text x="713" y="602" text-anchor="middle" font-size="10.5" fill="#475569">ONE Open-Meteo call for all pts,</text>
+      <text x="713" y="618" text-anchor="middle" font-size="10.5" fill="#475569">hourly PM2.5·PM10·NO₂·O₃</text>
+
+      <line x1="798" y1="598" x2="810" y2="598" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="814" y="562" width="170" height="72" rx="8" fill="#fff" stroke="#3b82f6"/>
+      <text x="899" y="584" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">EPA multi-pollutant AQI</text>
+      <text x="899" y="602" text-anchor="middle" font-size="10.5" fill="#475569">max of per-pollutant sub-indexes,</text>
+      <text x="899" y="618" text-anchor="middle" font-size="10.5" fill="#475569">Feb 2025 breakpoints</text>
+
+      <line x1="984" y1="598" x2="996" y2="598" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="1000" y="562" width="170" height="72" rx="8" fill="#fff" stroke="#3b82f6"/>
+      <text x="1085" y="584" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Rank &amp; project</text>
+      <text x="1085" y="602" text-anchor="middle" font-size="10.5" fill="#475569">score = next ~3h avg AQI,</text>
+      <text x="1085" y="618" text-anchor="middle" font-size="10.5" fill="#475569">peak hour + hourly profile</text>
+
+      <!-- Row 5 -> external -->
+      <line x1="620" y1="646" x2="620" y2="676" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- Row 6: External services -->
+      <rect x="70" y="680" width="1100" height="92" rx="10" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1.5"/>
+      <text x="86" y="702" font-size="10.5" font-weight="700" letter-spacing="1" fill="#52525b">EXTERNAL DATA SERVICES</text>
+      <rect x="1030" y="689" width="125" height="20" rx="10" fill="#dcfce7"/>
+      <text x="1092" y="703" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16a34a">ALL FREE · NO CARD</text>
+
+      <rect x="90" y="718" width="250" height="40" rx="8" fill="#fff" stroke="#d4d4d8"/>
+      <text x="215" y="742" text-anchor="middle" font-size="11.5" fill="#374151">Nominatim / OpenStreetMap</text>
+
+      <rect x="360" y="718" width="230" height="40" rx="8" fill="#fff" stroke="#d4d4d8"/>
+      <text x="475" y="742" text-anchor="middle" font-size="11.5" fill="#374151">HeiGis ORS v2 · free tier</text>
+
+      <rect x="610" y="718" width="240" height="40" rx="8" fill="#fff" stroke="#d4d4d8"/>
+      <text x="730" y="742" text-anchor="middle" font-size="11.5" fill="#375569">OSRM public demo · no SLA</text>
+
+      <rect x="870" y="718" width="290" height="40" rx="8" fill="#fff" stroke="#d4d4d8"/>
+      <text x="1015" y="742" text-anchor="middle" font-size="11.5" fill="#374151">Open-Meteo Air Quality (CAMS model)</text>
+
+      <text x="620" y="800" text-anchor="middle" font-size="11" fill="#64748b">Air quality is model-based (Copernicus CAMS), not live station data — built for comparing routes against each other, not health-grade measurement. Gaps are reported as missing, never invented.</text>
+    </svg>
+  </div>
+
+  <p style="font-size:12px;color:#64748b;margin:10px 2px 22px;">Solid arrow = request/data flow · Dashed border/arrow = optional or fallback path · Green dot = backend active today</p>
+
+  <div style="display:flex;gap:14px;flex-wrap:wrap;">
+    <div style="flex:1 1 300px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;">
+      <h3 style="margin:0 0 6px;font-size:13.5px;color:#0f766e;">Cost posture</h3>
+      <p style="margin:0;font-size:12.5px;line-height:1.55;color:#334155;">Every external API is free-tier; the only paid option in the system is the LLM — and it currently costs $0/mo on a local Qwen3.8-27B via LM Studio. The deterministic fallback keeps the bot fully functional with no model at all.</p>
+    </div>
+    <div style="flex:1 1 300px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;">
+      <h3 style="margin:0 0 6px;font-size:13.5px;color:#7c3aed;">Resilience &amp; fallbacks</h3>
+      <p style="margin:0;font-size:12.5px;line-height:1.55;color:#334155;">HeiGis → OSRM demo for routing · agent mode → deterministic command mode when no backend is configured · tool errors fed back to the LLM so it recovers or asks for clarification instead of failing.</p>
+    </div>
+    <div style="flex:1 1 300px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;">
+      <h3 style="margin:0 0 6px;font-size:13.5px;color:#b45309;">Guardrails (POC-grade)</h3>
+      <p style="margin:0;font-size:12.5px;line-height:1.55;color:#334155;">Single-user JID whitelist · output filter that blocks HTML/error pages before anything reaches WhatsApp · Nominatim rate throttle · sanitized error messages · API keys and device creds gitignored.</p>
+    </div>
+  </div>
+</div>

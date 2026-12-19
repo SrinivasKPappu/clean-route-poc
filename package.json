@@ -1,0 +1,19 @@
+{
+  "name": "clean-route-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI agent that finds the lowest-air-pollution route between two places and answers about it on WhatsApp. Free data APIs; Claude API optional.",
+  "scripts": {
+    "start": "node src/bot.js",
+    "test:route": "node src/test-route.js",
+    "test:agent": "node src/test-agent.js",
+    "test:guard": "node src/test-guard.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0",
+    "@whiskeysockets/baileys": "^7.0.1",
+    "dotenv": "^18.0.10",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
