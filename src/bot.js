@@ -4,6 +4,7 @@
 import makeWASocket, { useMultiFileAuthState, DisconnectReason } from '@whiskeysockets/baileys';
 import QRCode from 'qrcode-terminal';
 import { mkdir } from 'node:fs/promises';
+import { readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { findCleanestRoute } from './route-aqi.js';
 import { askAgent, agentAvailable } from './agent.js';
 import { validateReply, allowedRecipient, ReplyGuard } from './reply-guard.js';
@@ -28,6 +29,48 @@ if (ALLOWED_CHATS.size === 0) {
   console.error('   The bot only ever replies to the chat(s) listed there — set MY_CHAT=+91XXXXXXXXXX@s.whatsapp.net and restart.');
   process.exit(1);
 }
+
+// Single-instance lock. Two bots sharing session/ fight over creds.json, and the older process
+// keeps running whatever code it loaded at its start — the classic "I fixed the code but the old
+// behavior persists" trap. A second start now refuses loudly instead of double-processing messages.
+const LOCK_FILE = '.bot.lock';
+
+function acquireLock() {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let holder = NaN;
+    try { holder = parseInt(readFileSync(LOCK_FILE, 'utf8'), 10); } catch { /* no lock file yet */ }
+    if (Number.isFinite(holder) && holder > 0) {
+      try {
+        process.kill(holder, 0); // signal 0 = liveness probe; throws ESRCH when that PID is gone
+        console.error(`❌ Another Clean Route bot is already running (PID ${holder}).`);
+        console.error('   Two processes sharing session/ cause duplicate and stale replies — stop the old one first, then start.');
+        process.exit(1);
+      } catch { /* stale lock from a crashed run — replace it below */ }
+    }
+    try {
+      writeFileSync(LOCK_FILE, String(process.pid), { flag: 'wx' }); // atomic create-or-fail
+      return;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      try { unlinkSync(LOCK_FILE); } catch {} // lost a race with another start attempt; retry re-checks the holder
+    }
+  }
+  console.error(`❌ Cannot acquire ${LOCK_FILE} — another instance may be starting. Try again.`);
+  process.exit(1);
+}
+
+const releaseLock = () => { try { unlinkSync(LOCK_FILE); } catch {} };
+process.on('exit', releaseLock);
+process.on('SIGINT', () => { releaseLock(); process.exit(0); });
+process.on('SIGTERM', () => { releaseLock(); process.exit(0); });
+acquireLock();
+
+// Messages WhatsApp queued while the bot was down are redelivered on connect with their original
+// timestamps. Anything sent before this run started (minus a grace window) is stale: skip it rather
+// than reply to old chat. This also kills self-chat echo replays of the bot's own past replies
+// after a restart, which the in-memory sentIds set cannot catch once it is gone.
+const startedAtMs = Date.now();
+const STALE_GRACE_MS = 10 * 60 * 1000;
 
 let sock;
 
@@ -111,8 +154,14 @@ async function connect() {
   });
 
   sock.ev.on('messages.upsert', async ({ type, messages }) => {
-    if (type === 'history') return; // Baileys replays old chat history on reconnect — never auto-reply to it
+    if (type === 'history') return; // defensive no-op: Baileys 7 types upserts 'append'|'notify' only — history sync arrives via the unlistened 'messaging-history.set' event
     for (const m of messages) {
+      // Redelivered offline-queue messages carry their original timestamp; anything sent before this
+      // run started (minus grace) is stale — skip it instead of replying to old chat.
+      if (m.messageTimestamp && m.messageTimestamp * 1000 < startedAtMs - STALE_GRACE_MS) {
+        console.log(`⏭️ Skipping stale message ${m.key.id} (${new Date(m.messageTimestamp * 1000).toISOString()}) — sent before this run started`);
+        continue;
+      }
       if (sentIds.has(m.key.id)) continue; // our own sent messages echo back in a self-chat — skip by ID (fromMe can't work here: your phone's messages are fromMe=true too)
       let jid = m.key.remoteJid;
       // "Message yourself" arrives under the status@broadcast JID — resolve it to your own number so

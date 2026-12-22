@@ -8,7 +8,8 @@
     "start": "node src/bot.js",
     "test:route": "node src/test-route.js",
     "test:agent": "node src/test-agent.js",
-    "test:guard": "node src/test-guard.js"
+    "test:guard": "node src/test-guard.js",
+    "reset:session": "node -e \"require('fs').rmSync('session',{recursive:true,force:true});console.log('session/ cleared - run npm start and scan the QR to re-link')\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

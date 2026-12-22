@@ -1,6 +1,7 @@
 node_modules/
 session/
 .env
+.bot.lock
 
 # local agent settings
 .qwen/
