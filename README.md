@@ -2,6 +2,8 @@
 
 A WhatsApp assistant that finds the driving route with the **lowest air pollution** between two places and answers commute questions about it in plain English. Built as an LLM **AI agent** (tool use) over 100%-free data APIs, with **hourly AQI projections** instead of a single snapshot — and it runs **fully free on a local model** (any Qwen model served by LM Studio; configurable via `AGENT_MODEL`), with the paid Claude API as an optional upgrade.
 
+> **Disclaimer:** This is a personal learning POC using an unofficial WhatsApp Web library (Baileys) strictly for self-chat testing. Unofficial clients violate WhatsApp's Terms of Service and carry account-ban risk; for any production or commercial use, use the official WhatsApp Cloud API.
+
 ## Two modes
 
 | | Agent mode | Fallback mode |
