@@ -13,7 +13,7 @@ A WhatsApp assistant that finds the driving route with the **lowest air pollutio
 ## Setup
 
 ```bash
-cd C:\Users\srini\clean-route-poc
+cd C:\codepath\clean-route-poc
 cp .env.example .env   # set MY_CHAT to your own JID — comma-separate for multiple numbers (required); ANTHROPIC_API_KEY and ORS_API_KEY are optional
 npm install
 ```
