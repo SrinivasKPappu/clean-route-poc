@@ -8,12 +8,13 @@ A WhatsApp assistant that finds the driving route with the **lowest air pollutio
 |---|---|---|
 | Needs | `ANTHROPIC_API_KEY` (paid Claude) **or** a local model — `AGENT_BACKEND=openai` + LM Studio, no key at all | nothing — works out of the box |
 | Input | any plain-English question ("cleanest route from A to B at 9am", "how's the air near X?") | exact command: `route <place A> to <place B>` |
-| Cost | cents per use with Claude; **free with a local model** | 100% free |
+| Cost | **free with a local model**; cents per use with Claude | 100% free |
 
 ## Setup
 
 ```bash
-cd C:\codepath\clean-route-poc
+git clone https://github.com/SrinivasKPappu/clean-route-poc.git
+cd clean-route-poc
 cp .env.example .env   # set MY_CHAT to your own JID — comma-separate for multiple numbers (required); ANTHROPIC_API_KEY and ORS_API_KEY are optional
 npm install
 ```
@@ -53,14 +54,14 @@ This is deliberate: the skill I'm selling is not "typed every character by hand"
 4. **Accurate AQI**: full US EPA multi-pollutant AQI — the max of per-pollutant sub-indexes across PM2.5, PM10, NO₂ and O₃ (revised breakpoints eff. Feb 2025; NO₂/O₃ converted µg/m³→ppb). Not just a PM2.5 snapshot.
 5. **Real-time projection**: Open-Meteo returns the full day hourly (Copernicus CAMS model), so each route gets a full-day hourly AQI profile (so "at 9am" questions are answered from real readings) plus today's peak hour. Routes are ranked by average AQI over the next 3 hours, and the agent tells you which window it optimized for.
 
-In agent mode the model (`claude-opus-5-5` by default; local Qwen via `AGENT_MODEL`) picks among three tools — `geocode_place`, `plan_routes`, `aqi_now` — in a manual tool-use loop; tool failures are fed back so it can recover or ask you to clarify.
+In agent mode the configured model (paid Claude by default; any local model via `AGENT_BACKEND`/`AGENT_MODEL`) picks among three tools — `geocode_place`, `plan_routes`, `aqi_now` — in a manual tool-use loop; tool failures are fed back so it can recover or ask you to clarify.
 
 Inputs can be street addresses, place names, or city names (Nominatim resolves them). Every route reply ends with a Google Maps directions link — tap it on your phone to open the same origin/destination in Maps with live traffic.
 
 ## Notes & limits
 
 - Air quality is **model-based** (Copernicus CAMS via Open-Meteo), not live station data — great for comparing routes against each other, not a health-grade measurement. Projections cover the rest of today where the model has data; gaps are reported as missing, never invented.
-- The OSRM public demo server has no SLA and often returns only one route; set `ORS_API_KEY` (free heigit account) for more reliable alternatives.
+- The OSRM public demo server has no SLA and often returns only one route; set `ORS_API_KEY` (free HeiGis account) for more reliable alternatives.
 - OpenRouteService moved to HeiGis in Nov 2026 — the old `api.openrouteservice.org` domain is dead (shut down 2026-11-24). The code calls `api.heigit.org/openrouteservice/v2`. If your key returns `403 Access to this API has been disallowed`, check that directions/driving-car is enabled on your free heigit account.
 - Baileys is an unofficial WhatsApp Web protocol — keep volume human-scale or risk a ban.
 - Safety rails (`src/reply-guard.js`): every outgoing reply must pass a content guard (blocks HTML, HTTP error text like "404 page not found", stack traces) and may **only** be sent to a number listed in `MY_CHAT` (one JID or a comma-separated list). The bot refuses to start without `MY_CHAT` set in `.env`, so it can never message anyone else — groups and broadcast lists are blocked outright. After 3 consecutive bad outcomes the bot goes fully silent until restart.
